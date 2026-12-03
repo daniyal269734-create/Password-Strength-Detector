@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.env
+.pytest_cache/
+.DS_Store
+# Training data may contain sensitive passwords; do not commit it.
+data.csv
+features.csv

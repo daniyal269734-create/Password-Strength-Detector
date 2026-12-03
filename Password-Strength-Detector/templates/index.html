@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1220">
+  <title>Password Strength Detector</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="ambient ambient-one"></div>
+  <div class="ambient ambient-two"></div>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Password Strength Detector home">
+        <span class="brand-mark" aria-hidden="true">P</span>
+        <span>Password<span class="brand-light">Check</span></span>
+      </a>
+      <span class="top-tag"><span class="status-dot"></span> ML-powered demo</span>
+    </header>
+
+    <section class="hero">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-line"></span> PASSWORD ANALYSIS TOOL</div>
+        <h1>Make every character<br><span>count.</span></h1>
+        <p class="hero-text">Explore how password characteristics are classified by a machine-learning model. Use a sample password, not a password you actually use.</p>
+        <div class="hero-points">
+          <span><i class="point-check">✓</i> Instant model prediction</span>
+          <span><i class="point-check">✓</i> Clear feature breakdown</span>
+        </div>
+      </div>
+
+      <section class="checker-card" aria-labelledby="checker-title">
+        <div class="card-heading">
+          <div>
+            <div class="card-kicker">PASSWORD CHECKER</div>
+            <h2 id="checker-title">Test a password</h2>
+          </div>
+          <div class="lock-icon" aria-hidden="true">⌑</div>
+        </div>
+        <p class="card-description">Enter a sample to see the category predicted by the trained model.</p>
+
+        <form id="checker" novalidate>
+          <label for="password">Your sample password</label>
+          <div class="password-wrap">
+            <input id="password" name="password" type="password" maxlength="256"
+                   placeholder="Enter a sample password" autocomplete="off"
+                   autocapitalize="off" spellcheck="false" required>
+            <button class="visibility-btn" type="button" id="toggle" aria-label="Show password" aria-pressed="false">Show</button>
+          </div>
+          <div class="input-meta"><span>Use 1–256 printable characters</span><span id="char-count">0 / 256</span></div>
+
+          <div class="requirements">
+            <div class="requirements-title">CHARACTER CHECKLIST <span>Live preview</span></div>
+            <div class="requirement-grid">
+              <div class="requirement" id="req-length"><span class="req-icon">✓</span><span>8+ characters</span></div>
+              <div class="requirement" id="req-upper"><span class="req-icon">✓</span><span>Uppercase letter</span></div>
+              <div class="requirement" id="req-lower"><span class="req-icon">✓</span><span>Lowercase letter</span></div>
+              <div class="requirement" id="req-number"><span class="req-icon">✓</span><span>Number</span></div>
+              <div class="requirement" id="req-symbol"><span class="req-icon">✓</span><span>Special character</span></div>
+            </div>
+            <p class="checklist-note">Checklist is a visual guide only; the model prediction is shown after you select Check password.</p>
+          </div>
+
+          <button class="submit-btn" type="submit" id="submit-btn">
+            <span>Check password strength</span><span class="button-arrow" aria-hidden="true">→</span>
+          </button>
+        </form>
+
+        <section id="result" class="result-panel" aria-live="polite" hidden>
+          <div class="result-topline"><span class="result-label">MODEL RESULT</span><span class="result-pill" id="result-pill">—</span></div>
+          <h3 id="result-title">Prediction</h3>
+          <p class="confidence-copy" id="confidence-copy"></p>
+          <div class="confidence-track"><div id="confidence-bar" class="confidence-fill"></div></div>
+          <div class="feature-heading">FEATURE BREAKDOWN</div>
+          <div class="feature-grid" id="feature-grid"></div>
+        </section>
+      </section>
+    </section>
+
+    <section class="info-strip">
+      <div class="info-icon" aria-hidden="true">i</div>
+      <div><strong>Educational project — not a security guarantee</strong><p>The model learns patterns from its training labels and uses character counts. A “Strong” result does not prove that a password is safe against guessing or cracking. Never enter a real or reused password.</p></div>
+    </section>
+
+    <footer class="footer">
+      <span>PasswordCheck <span class="footer-muted">· Student machine-learning project</span></span>
+      <span>Daniyal Arif <span class="footer-muted">| Reg. No. 2233113</span></span>
+    </footer>
+  </main>
+
+<script>
+(() => {
+  const form = document.getElementById('checker');
+  const input = document.getElementById('password');
+  const toggle = document.getElementById('toggle');
+  const result = document.getElementById('result');
+  const count = document.getElementById('char-count');
+  const submit = document.getElementById('submit-btn');
+
+  const checks = [
+    ['req-length', value => value.length >= 8],
+    ['req-upper', value => /[A-Z]/.test(value)],
+    ['req-lower', value => /[a-z]/.test(value)],
+    ['req-number', value => /[0-9]/.test(value)],
+    ['req-symbol', value => /[^A-Za-z0-9\s]/.test(value)]
+  ];
+
+  function updateChecklist() {
+    const value = input.value;
+    count.textContent = `${value.length} / 256`;
+    checks.forEach(([id, test]) => {
+      const item = document.getElementById(id);
+      const passed = test(value);
+      item.classList.toggle('passed', passed);
+      item.querySelector('.req-icon').textContent = passed ? '✓' : '○';
+    });
+  }
+
+  input.addEventListener('input', updateChecklist);
+  toggle.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    toggle.textContent = show ? 'Hide' : 'Show';
+    toggle.setAttribute('aria-label', show ? 'Hide password' : 'Show password');
+    toggle.setAttribute('aria-pressed', String(show));
+    input.focus();
+  });
+
+  function showError(message) {
+    result.hidden = false;
+    result.className = 'result-panel result-error';
+    result.replaceChildren();
+    const heading = document.createElement('h3');
+    heading.textContent = 'Unable to check password';
+    const paragraph = document.createElement('p');
+    paragraph.textContent = message;
+    result.append(heading, paragraph);
+  }
+
+  function renderResult(data) {
+    result.hidden = false;
+    result.className = `result-panel result-${data.label.toLowerCase()}`;
+    document.getElementById('result-pill').textContent = data.label;
+    document.getElementById('result-title').textContent = `${data.label} password`;
+    const percent = (data.confidence * 100).toFixed(1);
+    document.getElementById('confidence-copy').textContent = `Model confidence: ${percent}%`;
+    document.getElementById('confidence-bar').style.width = `${Math.max(0, Math.min(100, data.confidence * 100))}%`;
+
+    const featureNames = [
+      ['length', 'Total length'],
+      ['uppercase', 'Uppercase letters'],
+      ['lowercase', 'Lowercase letters'],
+      ['numeric', 'Numbers'],
+      ['special', 'Special characters']
+    ];
+    const grid = document.getElementById('feature-grid');
+    grid.replaceChildren();
+    featureNames.forEach(([key, label]) => {
+      const item = document.createElement('div');
+      item.className = 'feature-item';
+      const name = document.createElement('span');
+      name.textContent = label;
+      const value = document.createElement('strong');
+      value.textContent = String(data.features[key]);
+      item.append(name, value);
+      grid.append(item);
+    });
+  }
+
+  form.addEventListener('submit', async event => {
+    event.preventDefault();
+    const password = input.value;
+    if (!password) {
+      showError('Please enter a sample password first.');
+      input.focus();
+      return;
+    }
+    submit.disabled = true;
+    submit.querySelector('span:first-child').textContent = 'Analyzing…';
+    result.hidden = false;
+    result.className = 'result-panel result-loading';
+    result.textContent = 'Sending your sample to the local Flask model…';
+    try {
+      const response = await fetch('/predict', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({password})
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || 'The request could not be completed.');
+      renderResult(data);
+    } catch (error) {
+      showError(error.message || 'A connection error occurred. Make sure the Flask app is running.');
+    } finally {
+      submit.disabled = false;
+      submit.querySelector('span:first-child').textContent = 'Check password strength';
+    }
+  });
+
+  updateChecklist();
+})();
+</script>
+</body>
+</html>
